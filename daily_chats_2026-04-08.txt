@@ -1,0 +1,65 @@
+
+[21:34:17] USER: hi
+[21:34:18] SYSTEM: 
+
+[21:34:49] USER: hello
+[21:34:49] SYSTEM: 
+
+[21:38:23] USER: hi
+[21:38:24] SYSTEM: 
+
+[21:41:34] USER: hi
+[21:41:34] SYSTEM: An error occurred while communicating with the AI. See console for details.
+
+[21:43:02] USER: hi
+[21:43:02] SYSTEM: 
+
+[21:44:46] USER: hi
+[21:44:47] SYSTEM: 
+
+[21:48:59] USER: hi
+[21:49:00] SYSTEM: 
+
+[21:50:53] USER: hi
+[21:51:06] SYSTEM: Hello! I'm SmartRetail AI, your business intelligence assistant. How can I help you with your sales data, inventory, or business analysis today?
+
+[21:51:39] USER: i have sold snickers chocolates 2
+[21:51:51] SYSTEM: 
+
+[22:16:19] USER: hi
+[22:16:23] SYSTEM: Hello! I'm SmartRetail AI, your business intelligence assistant. How can I help you manage your sales, check your inventory, or analyze your business performance today?
+
+[22:17:00] USER: i sold snickers chocolates 2, bought for 17rs and sold it each for 20rs
+[22:17:05] SYSTEM: 
+
+[22:22:56] USER: i sold snickers chocolates 2, bought for 17rs and sold it each for 20rs
+[22:22:57] SYSTEM: 
+
+[22:25:44] USER: i sold snickers chocolates 2, bought for 17rs and sold it each for 20rs
+[22:28:24] SYSTEM: Got it! I've logged the sale of 2x Snickers Chocolates at ₹20 each. Both the SQLite database and CSV dataset have been updated successfully!
+
+
+
+Now, would you like to log any other sales or ask something else?
+
+[22:29:12] USER: i want to predict sales of tomorrow
+[22:29:46] SYSTEM: ### SARIMA Forecast Results
+**Metrics:**
+- MAE: 73.33
+- RMSE: 179.63
+- MAPE: 16.67%
+
+Warning: Could not contact local Llama 3.1. Please ensure Ollama is running. Error: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=30)
+
+*(Graph saved as forecast_graph.png)* [Graph Generated]
+
+[22:45:30] USER: predict tomorrow sales and suggest me which stock i should refill
+[22:46:07] SYSTEM: ### SARIMA Forecast Results
+**Metrics:**
+- MAE: 4,420.11
+- RMSE: 5,253.27
+- MAPE: 32655861331.96%
+
+Warning: Could not contact local Llama 3.1. Please ensure Ollama is running. Error: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=30)
+
+*(Graph saved as forecast_graph.png)* [Graph Generated]

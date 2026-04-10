@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRetail AI | Intelligent Shop Management</title>
+    <!-- Friendly, readable font -->
+    <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light, clean, friendly theme */
+            --bg-color: #f8fafc;
+            --chat-bg: #ffffff;
+            --sidebar-bg: #ffffff;
+            --primary: #22c55e;
+            --primary-dark: #16a34a;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --user-bubble: #dcfce7;
+            --system-bubble: #ffffff;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Karla', sans-serif; }
+
+        body { background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar - Clean Light */
+        .sidebar {
+            width: 280px; background: #ffffff; border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.02); z-index: 10;
+        }
+
+        .brand { text-align: center; margin-bottom: 25px; padding-top: 10px; }
+        .logo-mark {
+            width: 64px; height: 64px; margin: 0 auto 12px auto; border-radius: 16px;
+            background: linear-gradient(135deg, #e6f9ef 0%, #d9f7e6 45%, #c7f2da 100%);
+            border: 1px solid #b8ebcf; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.18);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .logo-mark svg { width: 44px; height: 44px; }
+        .brand h1 { font-size: 1.3rem; color: var(--text-dark); font-weight: 700; }
+        .brand span { font-size: 0.9rem; color: var(--primary); font-weight: 600;}
+        .shop-name-badge {
+            display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px;
+            background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d;
+            font-size: 0.82rem; font-weight: 700;
+        }
+
+        .new-chat-btn {
+            background: var(--primary); color: white; border: none; padding: 14px; border-radius: 12px;
+            font-size: 1.05rem; font-weight: 600; cursor: pointer; display: flex; justify-content: center; gap: 8px; transition: 0.2s;
+            margin-bottom: 20px; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+        .new-chat-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        .history-list { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none;}
+        .history-item {
+            padding: 14px 16px; background: #f8fafc; border-radius: 12px; cursor: pointer; color: var(--text-dark); font-size: 1rem;
+            display: flex; justify-content: space-between; align-items: center; border: 1px solid transparent; transition: 0.2s;
+        }
+        .history-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-grow: 1; font-weight: 500;}
+        .delete-btn { background: none; border: none; color: #ef4444; font-size: 1.4rem; cursor: pointer; opacity: 0; transition: 0.2s; padding-left: 10px;}
+        .history-item:hover { background: #f1f5f9; border-color: var(--border); }
+        .history-item:hover .delete-btn { opacity: 1; }
+        .history-item.active { background: var(--user-bubble); border-color: var(--primary); color: var(--primary-dark); }
+
+        /* Main Workspace */
+        .workspace { flex-grow: 1; display: flex; flex-direction: column; position: relative; min-height: 0; overflow: hidden; }
+
+        .top-nav {
+            height: 65px; background: #ffffff; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 0 25px;
+        }
+        .shop-title {
+            color: #0f766e; font-weight: 700; font-size: 0.95rem; background: #ecfeff;
+            border: 1px solid #99f6e4; border-radius: 999px; padding: 6px 12px;
+        }
+        .top-nav a { color: #ef4444; text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 8px 16px; border-radius: 8px; background: #fee2e2; }
+
+        .chat-container { flex-grow: 1; display: flex; flex-direction: column; max-width: 850px; margin: 0 auto; width: 100%; min-height: 0; overflow: hidden; }
+        .chat-window { flex-grow: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; scrollbar-width: none; }
+
+        /* Bubbles - WhatsApp Style */
+        .message-row { display: flex; width: 100%; animation: slideUp 0.3s ease-out; }
+        .message-row.user { justify-content: flex-end; }
+        
+        .message-content {
+            padding: 14px 18px; border-radius: 16px; font-size: 1.05rem; line-height: 1.5; color: var(--text-dark);
+            max-width: 85%; overflow-x: auto; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid var(--border);
+        }
+
+        .message-row.system .message-content { background: var(--system-bubble); border-top-left-radius: 4px; }
+        .message-row.user .message-content { background: var(--user-bubble); border-top-right-radius: 4px; border-color: rgba(34, 197, 94, 0.2); }
+
+        .message-content strong { color: var(--primary-dark); }
+        .message-content hr { border: 0; height: 1px; background: var(--border); margin: 15px 0; }
+        .message-content img { max-width: 100%; border-radius: 8px; margin-top: 10px; border: 1px solid var(--border); }
+        .message-content table { width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: 8px; overflow: hidden; font-size: 0.95rem;}
+        .message-content th, .message-content td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+        .message-content th { background: #f8fafc; font-weight: 600; color: var(--text-light);}
+        .message-content ul, .message-content ol { margin-left: 20px; margin-top: 10px; margin-bottom: 10px;}
+        .message-content p { margin-bottom: 10px; }
+        .message-content p:last-child { margin-bottom: 0; }
+
+        /* Input Area */
+        .input-wrapper { padding: 20px 25px; background: linear-gradient(to top, var(--bg-color) 80%, transparent); }
+        .input-box {
+            background: white; border: 1px solid var(--border); border-radius: 30px;
+            display: flex; padding: 6px 6px 6px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.2s;
+        }
+        .input-box:focus-within { border-color: var(--primary); box-shadow: 0 4px 15px rgba(34, 197, 94, 0.15); }
+        .input-box input {
+            flex-grow: 1; border: none; outline: none; font-size: 1.05rem; padding: 10px 0; color: var(--text-dark);
+        }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border);
+            background: #f8fafc; color: var(--text-dark); font-weight: 700; cursor: pointer;
+            margin-right: 8px; transition: 0.2s;
+        }
+        .icon-btn:hover { background: #eef2ff; border-color: #cbd5e1; transform: translateY(-1px); }
+        .icon-btn.listening {
+            background: #fee2e2; color: #991b1b; border-color: #fca5a5;
+            animation: pulseRing 1.1s infinite;
+        }
+        .icon-btn:disabled {
+            opacity: 0.45; cursor: not-allowed; transform: none;
+        }
+        .send-btn {
+            background: var(--primary); color: white; border: none; border-radius: 24px; padding: 0 24px;
+            font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.2s;
+        }
+        .send-btn:hover { background: var(--primary-dark); transform: scale(1.02); }
+        
+        /* Loader */
+        .dots { display: flex; gap: 6px; padding: 5px; }
+        .dot { width: 8px; height: 8px; background: var(--text-light); border-radius: 50%; animation: pulse 1.4s infinite ease-in-out both; }
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0%, 80%, 100% { transform: scale(0); opacity: 0; } 40% { transform: scale(1); opacity: 1; } }
+        @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); } 70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); } 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); } }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <div class="logo-mark" title="Retail Intelligence Logo">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="7" y="8" width="50" height="48" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+                    <rect x="16" y="34" width="7" height="14" rx="2" fill="#16a34a"/>
+                    <rect x="28" y="26" width="7" height="22" rx="2" fill="#22c55e"/>
+                    <rect x="40" y="18" width="7" height="30" rx="2" fill="#4ade80"/>
+                    <path d="M15 23L25 17L33 21L47 13" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="47" cy="13" r="3" fill="#0f766e"/>
+                </svg>
+            </div>
+            <h1>SmartRetail AI</h1>
+            <span>Business Intelligence</span>
+            <div class="shop-name-badge">{{ (user.shop_name or 'My Shop')|e }}</div>
+        </div>
+
+        <button class="new-chat-btn" onclick="startNewChat()">
+            + CLEAR DASHBOARD
+        </button>
+
+        <div style="font-size: 0.85rem; font-weight: 700; color: #64748b; margin-bottom: 10px; text-transform: uppercase;">Past Chats</div>
+        <div class="history-list" id="history-list"></div>
+    </div>
+
+    <!-- Main -->
+    <div class="workspace">
+        <div class="top-nav">
+            <div class="shop-title">Shop: {{ (user.shop_name or 'My Shop')|e }}</div>
+            <a href="/logout">Logout</a>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-window" id="chat-window"></div>
+
+            <div class="input-wrapper">
+                <div class="input-box">
+                    <button class="icon-btn" id="upload-btn" type="button" title="Upload CSV or Excel">+</button>
+                    <input type="file" id="dataset-file" accept=".csv,.xlsx,.xls" style="display:none;">
+                    <input type="text" id="user-input" placeholder="Type e.g., 'sold 2 milk packets' or 'check inventory'..." autocomplete="off" onkeypress="handleEnter(event)">
+                    <button class="icon-btn" id="voice-btn" type="button" title="Start voice input">Mic</button>
+                    <button class="send-btn" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        // Critical Cache-Bust for missing GUI elements due to DOM overhaul
+        if (!localStorage.getItem('ui_v5_simple')) {
+            localStorage.clear();
+            localStorage.setItem('ui_v5_simple', 'true');
+        }
+
+        const chatWindow = document.getElementById('chat-window');
+        const inputField = document.getElementById('user-input');
+        const historyList = document.getElementById('history-list');
+        const uploadBtn = document.getElementById('upload-btn');
+        const datasetFileInput = document.getElementById('dataset-file');
+        const voiceBtn = document.getElementById('voice-btn');
+        const shopName = {{ (user.shop_name or 'My Shop')|tojson }};
+        let isSending = false;
+        let speechRecognition = null;
+        let isListening = false;
+        let voiceBuffer = '';
+
+        let currentChatId = null;
+        let chats = JSON.parse(localStorage.getItem('savedChats')) || {};
+
+        const welcomeHTML = `
+            <div class="message-row system">
+                <div class="message-content">
+                    <strong>👋 Namaste! Welcome to ${shopName}.</strong><br/><br/>
+                    I'm here to help you manage your shop easily. You can tell me what you sold, or ask me about your stock levels. I also use AI to predict your future sales!<br/><br/>
+                    <strong>Try asking me:</strong><br/>
+                    • <i>"Bhaiya, sold 5 Snickers"</i><br/>
+                    • <i>"How many milk packets are left?"</i><br/>
+                    • <i>"Give me a business summary"</i>
+                </div>
+            </div>
+        `;
+
+        function saveChatsToStorage() { localStorage.setItem('savedChats', JSON.stringify(chats)); }
+
+        function renderHistoryList() {
+            historyList.innerHTML = '';
+            const sortedKeys = Object.keys(chats).sort((a,b) => b - a);
+            sortedKeys.forEach(id => {
+                const div = document.createElement('div');
+                div.className = 'history-item' + (id === currentChatId ? ' active' : '');
+                
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'history-title'; titleSpan.textContent = chats[id].title;
+                
+                const delBtn = document.createElement('button');
+                delBtn.className = 'delete-btn'; delBtn.innerHTML = '×'; delBtn.title = "Delete";
+                delBtn.onclick = (e) => deleteChat(id, e);
+                
+                div.appendChild(titleSpan); div.appendChild(delBtn);
+                div.onclick = (e) => { if(e.target !== delBtn) loadChat(id); };
+                historyList.appendChild(div);
+            });
+        }
+
+        function deleteChat(id, e) {
+            e.stopPropagation();
+            if(confirm("Delete this chat permanently?")) {
+                delete chats[id]; saveChatsToStorage();
+                if(Object.keys(chats).length === 0) startNewChat();
+                else if(currentChatId === id) loadChat(Object.keys(chats).sort((a,b) => b - a)[0]);
+                else renderHistoryList();
+            }
+        }
+
+        function startNewChat() {
+            currentChatId = Date.now().toString();
+            chats[currentChatId] = { title: 'New Chat', html: welcomeHTML };
+            saveChatsToStorage(); loadChat(currentChatId);
+        }
+
+        function loadChat(id) {
+            currentChatId = id; chatWindow.innerHTML = chats[id].html;
+            chatWindow.scrollTop = chatWindow.scrollHeight; renderHistoryList();
+        }
+
+        function updateCurrentChatMemory(userMessageText) {
+            if(chats[currentChatId].title === 'New Chat' && userMessageText) {
+                chats[currentChatId].title = userMessageText.substring(0, 25) + (userMessageText.length > 25 ? '...' : '');
+            }
+            chats[currentChatId].html = chatWindow.innerHTML;
+            saveChatsToStorage(); renderHistoryList();
+        }
+
+        if (Object.keys(chats).length === 0) startNewChat();
+        else loadChat(Object.keys(chats).sort((a,b) => b - a)[0]);
+        initUploadHandlers();
+        initVoiceInput();
+
+        function handleEnter(e) { if (e.key === 'Enter') sendMessage(); }
+
+        async function sendMessage() {
+            if (isSending) return;
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            isSending = true;
+            appendMessage('user', text); inputField.value = '';
+            setTimeout(() => { updateCurrentChatMemory(text); }, 100);
+            const loaderId = appendLoader();
+
+            try {
+                const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+                const data = await response.json();
+                removeLoaderById(loaderId);
+                await renderResponseItems(data);
+
+                setTimeout(() => { updateCurrentChatMemory(); }, 100);
+            } catch (error) {
+                removeLoaderById(loaderId);
+                appendMessage('system', '❌ Sorry, I lost connection to the server.');
+                setTimeout(() => { updateCurrentChatMemory(); }, 100);
+            } finally {
+                isSending = false;
+            }
+        }
+
+        async function renderResponseItems(data) {
+            if (!Array.isArray(data)) return;
+            for (const item of data) {
+                if(item.type === "text") {
+                    await appendStreamingSystemText(item.content || "");
+                }
+                else if(item.type === "dataframe") {
+                    appendMessage('system', item.content || "", true);
+                }
+                else if(item.type === "image") {
+                    appendMessage('system', `<img src="data:image/png;base64,${item.content}" />`, true);
+                }
+            }
+        }
+
+        function removeLoaderById(loaderId) {
+            const el = document.getElementById(loaderId);
+            if (el) el.remove();
+        }
+
+        function initUploadHandlers() {
+            if (!uploadBtn || !datasetFileInput) return;
+            uploadBtn.addEventListener('click', () => {
+                datasetFileInput.click();
+            });
+
+            datasetFileInput.addEventListener('change', async (event) => {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                await uploadDataset(file);
+                datasetFileInput.value = '';
+            });
+        }
+
+        async function uploadDataset(file) {
+            if (isSending) {
+                appendMessage('system', 'Please wait for the current response and try upload again.');
+                return;
+            }
+
+            isSending = true;
+            appendMessage('user', `Uploaded dataset: ${file.name}`);
+            setTimeout(() => { updateCurrentChatMemory(`Uploaded dataset: ${file.name}`); }, 100);
+            const loaderId = appendLoader();
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/api/upload-dataset', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                removeLoaderById(loaderId);
+                if (Array.isArray(data)) {
+                    await renderResponseItems(data);
+                } else {
+                    appendMessage('system', response.ok ? 'Dataset upload complete.' : 'Dataset upload failed.');
+                }
+
+                setTimeout(() => { updateCurrentChatMemory(); }, 100);
+            } catch (error) {
+                removeLoaderById(loaderId);
+                appendMessage('system', '❌ Dataset upload failed due to connection issue.');
+                setTimeout(() => { updateCurrentChatMemory(); }, 100);
+            } finally {
+                isSending = false;
+            }
+        }
+
+        function initVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!voiceBtn) return;
+
+            if (!SpeechRecognition) {
+                voiceBtn.disabled = true;
+                voiceBtn.title = 'Voice input is not supported in this browser';
+                return;
+            }
+
+            speechRecognition = new SpeechRecognition();
+            speechRecognition.lang = 'en-IN';
+            speechRecognition.continuous = false;
+            speechRecognition.interimResults = true;
+
+            speechRecognition.onstart = () => {
+                isListening = true;
+                voiceBtn.classList.add('listening');
+                voiceBtn.textContent = 'Stop';
+            };
+
+            speechRecognition.onresult = (event) => {
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        voiceBuffer += transcript + ' ';
+                    } else {
+                        interim += transcript;
+                    }
+                }
+                inputField.value = `${voiceBuffer}${interim}`.trim();
+            };
+
+            speechRecognition.onerror = () => {
+                // onend resets UI state for all paths
+            };
+
+            speechRecognition.onend = () => {
+                isListening = false;
+                voiceBtn.classList.remove('listening');
+                voiceBtn.textContent = 'Mic';
+                inputField.focus();
+            };
+
+            voiceBtn.addEventListener('click', () => {
+                if (isListening) {
+                    speechRecognition.stop();
+                    return;
+                }
+                voiceBuffer = inputField.value ? `${inputField.value} ` : '';
+                speechRecognition.start();
+            });
+        }
+
+        async function appendStreamingSystemText(rawText) {
+            const text = String(rawText || '');
+            if (!text.trim()) return;
+
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'message-row system';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            rowDiv.appendChild(contentDiv);
+            chatWindow.appendChild(rowDiv);
+
+            const step = text.length < 120 ? 2 : 4;
+            const waitMs = text.length < 120 ? 14 : 7;
+            for (let i = 1; i <= text.length; i += step) {
+                contentDiv.textContent = text.slice(0, i);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+                await new Promise(resolve => setTimeout(resolve, waitMs));
+            }
+
+            contentDiv.innerHTML = marked.parse(text);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function appendMessage(sender, content, isHtml = false) {
+            const rowDiv = document.createElement('div'); rowDiv.className = `message-row ${sender}`;
+            const contentDiv = document.createElement('div'); contentDiv.className = 'message-content';
+            if (isHtml) contentDiv.innerHTML = content; else contentDiv.textContent = content;
+            rowDiv.appendChild(contentDiv);
+            chatWindow.appendChild(rowDiv); chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function appendLoader() {
+            const id = 'loader-' + Date.now();
+            const rowDiv = document.createElement('div'); rowDiv.className = 'message-row system'; rowDiv.id = id;
+            const contentDiv = document.createElement('div'); contentDiv.className = 'message-content';
+            contentDiv.innerHTML = `<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+            rowDiv.appendChild(contentDiv);
+            chatWindow.appendChild(rowDiv); chatWindow.scrollTop = chatWindow.scrollHeight;
+            return id;
+        }
+    </script>
+</body>
+</html>
